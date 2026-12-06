@@ -101,35 +101,36 @@ def sanitize_download_filename(filename: str) -> str:
 def convert_pdf_to_pptx(pdf_path: Path, output_pptx_path: Path):
     """PDF 문서를 고화질 16:9/원본 비율의 파워포인트(PPTX) 슬라이드로 변환합니다."""
     doc = pymupdf.open(str(pdf_path))
-    prs = Presentation()
-    blank_layout = prs.slide_layouts[6]
+    try:
+        prs = Presentation()
+        blank_layout = prs.slide_layouts[6]
 
-    if len(doc) > 0:
-        first_page = doc[0]
-        # fitz pt 단위를 python-pptx Pt로 동적 매핑 (원본 종횡비 100% 보존)
-        prs.slide_width = Pt(first_page.rect.width)
-        prs.slide_height = Pt(first_page.rect.height)
+        if len(doc) > 0:
+            first_page = doc[0]
+            # fitz pt 단위를 python-pptx Pt로 동적 매핑 (원본 종횡비 100% 보존)
+            prs.slide_width = Pt(first_page.rect.width)
+            prs.slide_height = Pt(first_page.rect.height)
 
-    for page in doc:
-        # 2.0 배율(144 DPI) 고해상도 벡터 렌더링
-        zoom = 2.0
-        mat = pymupdf.Matrix(zoom, zoom)
-        pix = page.get_pixmap(matrix=mat, alpha=False)
+        for page in doc:
+            # 2.0 배율(144 DPI) 고해상도 벡터 렌더링
+            zoom = 2.0
+            mat = pymupdf.Matrix(zoom, zoom)
+            pix = page.get_pixmap(matrix=mat, alpha=False)
 
-        img_bytes = pix.tobytes("png")
-        img_stream = io.BytesIO(img_bytes)
+            img_bytes = pix.tobytes("png")
+            with io.BytesIO(img_bytes) as img_stream:
+                slide = prs.slides.add_slide(blank_layout)
+                slide.shapes.add_picture(
+                    img_stream,
+                    left=Pt(0),
+                    top=Pt(0),
+                    width=Pt(page.rect.width),
+                    height=Pt(page.rect.height),
+                )
 
-        slide = prs.slides.add_slide(blank_layout)
-        slide.shapes.add_picture(
-            img_stream,
-            left=Pt(0),
-            top=Pt(0),
-            width=Pt(page.rect.width),
-            height=Pt(page.rect.height),
-        )
-
-    doc.close()
-    prs.save(str(output_pptx_path))
+        prs.save(str(output_pptx_path))
+    finally:
+        doc.close()
 
 
 @app.get("/")
@@ -267,7 +268,7 @@ if __name__ == "__main__":
     libreoffice_path = find_libreoffice()
 
     print("=" * 64)
-    print(" 🚀 PPT ⇄ PDF 양방향 변환 웹 서버가 시작되었습니다!")
+    print(" 🚀 PPT TO PDF 양방향 변환 웹 서버가 시작되었습니다!")
     print(f" 💻 [Windows PC 접속]:      http://localhost:{port}")
     print(f" 📱 [안드로이드/iOS 접속]:   http://{local_ip}:{port}")
     print("   (스마트폰과 PC가 같은 Wi-Fi 공유기에 연결되어 있어야 합니다)")
