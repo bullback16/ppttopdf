@@ -395,13 +395,22 @@
       transform: scale(0.97) translateY(1px);
     }
 
-    .dropzone input[type="file"] {
+    .dropzone.is-disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .file-input-hidden {
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 0;
-      cursor: pointer;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
 
     /* Queue Container */
@@ -783,17 +792,24 @@
       border: 1px solid rgba(16, 185, 129, 0.5);
       text-align: center;
       color: #d1fae5;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       box-shadow: 0 8px 24px rgba(16, 185, 129, 0.15);
       animation: completeBounce 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
     }
 
     .batch-complete-card.is-visible {
       display: flex;
+    }
+
+    .batch-complete-msg {
+      display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .batch-complete-card svg {
@@ -801,6 +817,44 @@
       height: 22px;
       flex-shrink: 0;
       color: #34d399;
+    }
+
+    .btn-zip-all {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      border: none;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+      transition: all 0.2s ease;
+    }
+
+    .btn-zip-all.is-visible {
+      display: inline-flex;
+    }
+
+    .btn-zip-all:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.45);
+    }
+
+    .btn-zip-all:active {
+      transform: scale(0.98);
+    }
+
+    .btn-zip-all svg {
+      width: 18px;
+      height: 18px;
+      color: #ffffff;
     }
 
     @keyframes completeBounce {
@@ -967,32 +1021,7 @@
       .app-card { padding: 18px; border-radius: 18px; }
       .dropzone { min-height: 200px; padding: 24px 14px; }
       .hero h1 { font-size: 23px; }
-  
-    /* PDF Mode Notice Banner */
-    .conversion-notice {
-      display: inline-flex;
-      align-items: flex-start;
-      gap: 8px;
-      max-width: 680px;
-      margin: 12px auto 0;
-      padding: 10px 14px;
-      background: rgba(59, 130, 246, 0.08);
-      border: 1px solid rgba(59, 130, 246, 0.25);
-      border-radius: var(--radius-sm);
-      color: #bfdbfe;
-      font-size: 12.5px;
-      line-height: 1.45;
-      text-align: left;
-    }
-
-    .conversion-notice svg {
-      width: 17px;
-      height: 17px;
-      flex-shrink: 0;
-      color: #60a5fa;
-      margin-top: 1px;
-    }
-    .hero p { font-size: 13.5px; }
+      .hero p { font-size: 13.5px; }
       .brand-title { font-size: 17px; }
       .tab-btn { padding: 7px 12px; font-size: 12.5px; }
       .queue-item { flex-wrap: wrap; }
@@ -1048,8 +1077,10 @@
     </div>
 
     <div class="app-card">
+      <input id="file-input" class="file-input-hidden" type="file" multiple accept=".ppt,.pptx,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation">
+
       <!-- Centered Dropzone (Multiple Files Supported) -->
-      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="파일 선택 또는 드래그 앤 드롭 영역">
+      <label class="dropzone" id="dropzone" for="file-input" tabindex="0" aria-label="파일 선택 또는 드래그 앤 드롭 영역">
         <div class="dropzone-icon-box" id="dropzone-icon-box">
           <svg id="dropzone-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -1060,8 +1091,7 @@
         <p class="dropzone-title" id="dropzone-title">PPT 또는 PPTX 파일을 놓아주세요</p>
         <p class="dropzone-sub" id="dropzone-sub">여러 개를 한 번에 선택할 수 있습니다 (파일당 최대 100MB)</p>
         <span class="btn-file-select" id="btn-file-select-label">파일 선택하기 (다중 선택 가능)</span>
-        <input id="file-input" type="file" multiple accept=".ppt,.pptx,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" aria-hidden="true">
-      </div>
+      </label>
 
       <!-- File Queue Section -->
       <div class="queue-section" id="queue-section">
@@ -1070,7 +1100,7 @@
             선택된 파일 <span id="queue-count">0</span>개 (<span id="queue-size">0 MB</span>)
           </div>
           <div class="queue-header-actions">
-            <button class="btn-queue-action" id="btn-add-more" type="button">+ 파일 추가</button>
+            <label class="btn-queue-action" id="btn-add-more" for="file-input" role="button" tabindex="0">+ 파일 추가</label>
             <button class="btn-queue-action btn-clear" id="btn-clear-queue" type="button">목록 비우기</button>
           </div>
         </div>
@@ -1094,8 +1124,14 @@
           </button>
 
           <div class="batch-complete-card" id="batch-complete-card">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="8 12 11 15 16 9"/></svg>
-            <span>모든 파일의 변환이 성공적으로 완료되었습니다! 목록에서 각각 다운로드할 수 있습니다.</span>
+            <div class="batch-complete-msg">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="8 12 11 15 16 9"/></svg>
+              <span id="batch-complete-text">모든 파일의 변환이 성공적으로 완료되었습니다!</span>
+            </div>
+            <button class="btn-zip-all" id="btn-zip-all" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span id="btn-zip-label">전체 파일 ZIP으로 한 번에 받기</span>
+            </button>
           </div>
         </div>
       </div>
@@ -1164,6 +1200,9 @@
       const btnBatchConvert = document.getElementById("btn-batch-convert");
       const btnBatchLabel = document.getElementById("btn-batch-label");
       const batchCompleteCard = document.getElementById("batch-complete-card");
+      const batchCompleteText = document.getElementById("batch-complete-text");
+      const btnZipAll = document.getElementById("btn-zip-all");
+      const btnZipLabel = document.getElementById("btn-zip-label");
 
       const errorAlert = document.getElementById("error-alert");
       const errorMsg = document.getElementById("error-msg");
@@ -1180,6 +1219,23 @@
       let fileQueue = [];
       let isBatchRunning = false;
       let activeXhr = null;
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function resetBatchProgressUi() {
+        batchStatusRow.style.display = "none";
+        batchProgressBg.style.display = "none";
+        batchProgressFill.style.width = "0%";
+        batchCompleteCard.classList.remove("is-visible");
+        btnZipAll.classList.remove("is-visible");
+      }
 
       // Switch Conversion Mode
       function setMode(mode) {
@@ -1216,7 +1272,6 @@
           fileInput.accept = ".pdf,application/pdf";
         }
 
-        // If queue had items of different type, warn or let user decide
         hideError();
         renderQueue();
       }
@@ -1273,8 +1328,9 @@
 
       // Add Files to Queue
       function addFilesToQueue(fileList) {
+        if (isBatchRunning) return;
         hideError();
-        batchCompleteCard.classList.remove("is-visible");
+        resetBatchProgressUi();
 
         let addedCount = 0;
         let rejectedCount = 0;
@@ -1296,7 +1352,7 @@
           const targetExt = ext === "pdf" ? ".pptx" : ".pdf";
           const downloadName = file.name.replace(/\.[^/.]+$/, "") + targetExt;
 
-          const id = "f_" + Date.now() + "_" + Math.random().toString(36).substr(2, 9);
+          const id = "f_" + Date.now() + "_" + Math.random().toString(36).slice(2, 11);
           fileQueue.push({
             id: id,
             file: file,
@@ -1307,6 +1363,7 @@
             status: "pending",
             progressPct: 0,
             statusText: "대기 중",
+            blob: null,
             blobUrl: null,
             downloadName: downloadName,
             errorMsg: ""
@@ -1333,7 +1390,11 @@
           if (fileQueue[idx].blobUrl) {
             URL.revokeObjectURL(fileQueue[idx].blobUrl);
           }
+          fileQueue[idx].blob = null;
           fileQueue.splice(idx, 1);
+          if (fileQueue.length === 0) {
+            resetBatchProgressUi();
+          }
           renderQueue();
         }
       };
@@ -1363,20 +1424,20 @@
           if (isPending) {
             statusBadgeHtml = `<span class="status-badge status-pending">대기 중</span>`;
             if (!isBatchRunning) {
-              actionsHtml = `<button class="btn-item-remove" onclick="removeQueueItem('${item.id}')" title="목록에서 제거">✕</button>`;
+              actionsHtml = `<button class="btn-item-remove" type="button" onclick="removeQueueItem('${escapeHtml(item.id)}')" title="목록에서 제거">✕</button>`;
             }
           } else if (isConverting) {
             statusBadgeHtml = `
               <span class="status-badge status-converting">
                 <span class="mini-spinner"></span>
-                <span>${item.statusText || "변환 중..."}</span>
+                <span class="status-text-label">${escapeHtml(item.statusText || "변환 중...")}</span>
               </span>
             `;
           } else if (isDone) {
             const isToPpt = item.downloadName.endsWith(".pptx");
             statusBadgeHtml = `<span class="status-badge status-done">완료 ✔</span>`;
             actionsHtml = `
-              <a class="btn-item-dl" href="${item.blobUrl}" download="${item.downloadName}">
+              <a class="btn-item-dl" href="${item.blobUrl}" download="${escapeHtml(item.downloadName)}">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 ${isToPpt ? "PPTX 다운로드" : "PDF 다운로드"}
               </a>
@@ -1386,22 +1447,22 @@
               </a>` : ""}
             `;
           } else if (isError) {
-            statusBadgeHtml = `<span class="status-badge status-error" title="${item.errorMsg || '오류'}">실패 ⚠️</span>`;
+            statusBadgeHtml = `<span class="status-badge status-error" title="${escapeHtml(item.errorMsg || '오류')}">실패 ⚠️</span>`;
             if (!isBatchRunning) {
-              actionsHtml = `<button class="btn-item-remove" onclick="removeQueueItem('${item.id}')" title="목록에서 제거">✕</button>`;
+              actionsHtml = `<button class="btn-item-remove" type="button" onclick="removeQueueItem('${escapeHtml(item.id)}')" title="목록에서 제거">✕</button>`;
             }
           }
 
           const activeClass = isConverting ? " is-active" : (isDone ? " is-done" : (isError ? " is-error" : ""));
 
           return `
-            <div class="queue-item${activeClass}" id="item-${item.id}">
-              <div class="file-tag${item.isPdf ? " is-pdf" : ""}">${item.ext}</div>
+            <div class="queue-item${activeClass}" id="item-${escapeHtml(item.id)}">
+              <div class="file-tag${item.isPdf ? " is-pdf" : ""}">${escapeHtml(item.ext)}</div>
               <div class="file-meta">
-                <div class="file-title" title="${item.name}">${item.name}</div>
+                <div class="file-title" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>
                 <div class="file-sub">
                   <span>${formatBytes(item.size)}</span>
-                  ${isError ? `<span style="color:#f87171;">· ${item.errorMsg || '변환 실패'}</span>` : ""}
+                  ${isError ? `<span style="color:#f87171;">· ${escapeHtml(item.errorMsg || '변환 실패')}</span>` : ""}
                 </div>
                 <div class="item-progress-track${isConverting ? " is-visible" : ""}">
                   <div class="item-progress-fill${item.progressPct >= 100 ? " indeterminate" : ""}" style="width: ${item.progressPct}%;"></div>
@@ -1413,7 +1474,7 @@
           `;
         }).join("");
 
-        const pendingCount = fileQueue.filter(i => i.status === "pending").length;
+        const actionCount = fileQueue.filter(i => i.status === "pending" || i.status === "error").length;
         const doneCount = fileQueue.filter(i => i.status === "done").length;
 
         if (isBatchRunning) {
@@ -1421,37 +1482,209 @@
           btnBatchLabel.textContent = "순차 변환 진행 중...";
           btnAddMore.style.display = "none";
           btnClearQueue.style.display = "none";
+          batchCompleteCard.classList.remove("is-visible");
+          btnZipAll.classList.remove("is-visible");
         } else {
-          btnAddMore.style.display = "inline-block";
-          btnClearQueue.style.display = "inline-block";
+          btnAddMore.style.display = "inline-flex";
+          btnClearQueue.style.display = "inline-flex";
 
-          if (pendingCount > 0) {
+          if (actionCount > 0) {
             btnBatchConvert.disabled = false;
             const targetName = currentMode === "ppt2pdf" ? "PDF로" : "PPTX로";
-            btnBatchLabel.textContent = `선택한 파일 ${targetName} 변환 시작 (${pendingCount}개 대기)`;
+            btnBatchLabel.textContent = `선택한 파일 ${targetName} 변환 시작 (${actionCount}개 대기)`;
+            if (doneCount >= 2) {
+              batchCompleteText.textContent = `${doneCount}개 파일 변환이 완료되었습니다.`;
+              batchCompleteCard.classList.add("is-visible");
+              btnZipLabel.textContent = `완료된 파일 ZIP으로 한 번에 받기 (${doneCount}개)`;
+              btnZipAll.classList.add("is-visible");
+            } else {
+              batchCompleteCard.classList.remove("is-visible");
+              btnZipAll.classList.remove("is-visible");
+            }
           } else if (doneCount === fileQueue.length && fileQueue.length > 0) {
             btnBatchConvert.disabled = true;
             btnBatchLabel.textContent = "모든 파일 변환 완료";
+            batchCompleteText.textContent = doneCount > 1
+              ? `모든 파일(${doneCount}개) 변환이 완료되었습니다! 아래 버튼으로 ZIP 일괄 다운로드하거나 개별 파일을 받을 수 있습니다.`
+              : "파일 변환이 성공적으로 완료되었습니다!";
             batchCompleteCard.classList.add("is-visible");
+            if (doneCount >= 2) {
+              btnZipLabel.textContent = `전체 파일 ZIP으로 한 번에 받기 (${doneCount}개)`;
+              btnZipAll.classList.add("is-visible");
+            } else {
+              btnZipAll.classList.remove("is-visible");
+            }
           } else {
             btnBatchConvert.disabled = true;
             btnBatchLabel.textContent = "변환할 파일 없음";
+            batchCompleteCard.classList.remove("is-visible");
+            btnZipAll.classList.remove("is-visible");
           }
         }
       }
 
-      btnClearQueue.addEventListener("click", () => {
+      btnClearQueue.addEventListener("click", (e) => {
+        e.preventDefault();
         if (isBatchRunning) return;
         fileQueue.forEach(item => {
           if (item.blobUrl) URL.revokeObjectURL(item.blobUrl);
+          item.blob = null;
         });
         fileQueue = [];
+        fileInput.value = "";
+        hideError();
+        resetBatchProgressUi();
         renderQueue();
       });
 
-      btnAddMore.addEventListener("click", () => {
-        if (isBatchRunning) return;
-        fileInput.click();
+      function prepareFilePickerClick(e) {
+        if (isBatchRunning) {
+          e.preventDefault();
+          return;
+        }
+        fileInput.value = "";
+      }
+
+      dropzone.addEventListener("click", prepareFilePickerClick);
+      btnAddMore.addEventListener("click", prepareFilePickerClick);
+      btnAddMore.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          if (!isBatchRunning) {
+            fileInput.value = "";
+            fileInput.click();
+          }
+        }
+      });
+
+      // Pure JS UTF-8 Store ZIP Builder (zero server round-trip)
+      const crcTable = (function () {
+        const table = new Uint32Array(256);
+        for (let n = 0; n < 256; n++) {
+          let c = n;
+          for (let k = 0; k < 8; k++) {
+            c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          }
+          table[n] = c >>> 0;
+        }
+        return table;
+      })();
+
+      function crc32(bytes) {
+        let crc = 0xFFFFFFFF;
+        for (let i = 0; i < bytes.length; i++) {
+          crc = crcTable[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+        }
+        return (crc ^ 0xFFFFFFFF) >>> 0;
+      }
+
+      async function createZipBlob(items) {
+        const encoder = new TextEncoder();
+        const localParts = [];
+        const centralParts = [];
+        const usedNames = new Map();
+        let offset = 0;
+
+        for (const item of items) {
+          let fileName = item.downloadName;
+          if (usedNames.has(fileName)) {
+            const count = usedNames.get(fileName) + 1;
+            usedNames.set(fileName, count);
+            const dotIdx = fileName.lastIndexOf(".");
+            fileName = dotIdx !== -1
+              ? `${fileName.slice(0, dotIdx)} (${count})${fileName.slice(dotIdx)}`
+              : `${fileName} (${count})`;
+          } else {
+            usedNames.set(fileName, 1);
+          }
+
+          const nameBytes = encoder.encode(fileName);
+          const dataBytes = new Uint8Array(await item.blob.arrayBuffer());
+          const fileCrc = crc32(dataBytes);
+
+          // Local file header (30 bytes + nameBytes.length)
+          const localHeader = new ArrayBuffer(30 + nameBytes.length);
+          const lv = new DataView(localHeader);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);
+          lv.setUint16(6, 0x0800, true); // UTF-8 flag
+          lv.setUint16(8, 0, true);      // Store (no compression)
+          lv.setUint16(10, 0, true);
+          lv.setUint16(12, 0, true);
+          lv.setUint32(14, fileCrc, true);
+          lv.setUint32(18, dataBytes.length, true);
+          lv.setUint32(22, dataBytes.length, true);
+          lv.setUint16(26, nameBytes.length, true);
+          lv.setUint16(28, 0, true);
+          new Uint8Array(localHeader, 30).set(nameBytes);
+
+          localParts.push(localHeader, dataBytes);
+
+          // Central directory header (46 bytes + nameBytes.length)
+          const centralHeader = new ArrayBuffer(46 + nameBytes.length);
+          const cv = new DataView(centralHeader);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0x0800, true); // UTF-8 flag
+          cv.setUint16(10, 0, true);
+          cv.setUint16(12, 0, true);
+          cv.setUint16(14, 0, true);
+          cv.setUint32(16, fileCrc, true);
+          cv.setUint32(20, dataBytes.length, true);
+          cv.setUint32(24, dataBytes.length, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint16(30, 0, true);
+          cv.setUint16(32, 0, true);
+          cv.setUint16(34, 0, true);
+          cv.setUint16(36, 0, true);
+          cv.setUint32(38, 0, true);
+          cv.setUint32(42, offset, true);
+          new Uint8Array(centralHeader, 46).set(nameBytes);
+
+          centralParts.push(centralHeader);
+          offset += 30 + nameBytes.length + dataBytes.length;
+        }
+
+        const centralSize = centralParts.reduce((sum, buf) => sum + buf.byteLength, 0);
+        const eocd = new ArrayBuffer(22);
+        const ev = new DataView(eocd);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(4, 0, true);
+        ev.setUint16(6, 0, true);
+        ev.setUint16(8, items.length, true);
+        ev.setUint16(10, items.length, true);
+        ev.setUint32(12, centralSize, true);
+        ev.setUint32(16, offset, true);
+        ev.setUint16(20, 0, true);
+
+        return new Blob([...localParts, ...centralParts, eocd], { type: "application/zip" });
+      }
+
+      btnZipAll.addEventListener("click", async () => {
+        const doneItems = fileQueue.filter(i => i.status === "done" && i.blob);
+        if (doneItems.length === 0) return;
+
+        btnZipAll.disabled = true;
+        const prevText = btnZipLabel.textContent;
+        btnZipLabel.textContent = "ZIP 파일 생성 중...";
+
+        try {
+          const zipBlob = await createZipBlob(doneItems);
+          const zipUrl = URL.createObjectURL(zipBlob);
+          const a = document.createElement("a");
+          a.href = zipUrl;
+          a.download = `converted_files_${doneItems.length}.zip`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(zipUrl), 10000);
+        } catch (err) {
+          showError("ZIP 파일 생성 중 오류가 발생했습니다: " + (err && err.message ? err.message : "알 수 없는 오류"));
+        } finally {
+          btnZipAll.disabled = false;
+          btnZipLabel.textContent = prevText;
+        }
       });
 
       function convertSingleFile(item) {
@@ -1459,6 +1692,7 @@
           item.status = "converting";
           item.statusText = "업로드 중 (0%)";
           item.progressPct = 0;
+          item.errorMsg = "";
           renderQueue();
 
           const formData = new FormData();
@@ -1468,7 +1702,7 @@
           activeXhr = xhr;
 
           xhr.upload.onprogress = (e) => {
-            if (e.lengthComputable) {
+            if (e.lengthComputable && e.total > 0) {
               const pct = Math.round((e.loaded / e.total) * 100);
               item.progressPct = pct;
               if (pct >= 100) {
@@ -1483,6 +1717,10 @@
                   fill.style.width = pct + "%";
                   if (pct >= 100) fill.classList.add("indeterminate");
                 }
+                const statusLabel = el.querySelector(".status-text-label");
+                if (statusLabel) {
+                  statusLabel.textContent = item.statusText;
+                }
               }
             }
           };
@@ -1490,43 +1728,66 @@
           xhr.responseType = "blob";
 
           xhr.onload = () => {
-            if (xhr.status >= 200 && xhr.status < 300) {
-              const blob = xhr.response;
-              item.blobUrl = URL.createObjectURL(blob);
-              item.status = "done";
-              item.statusText = "완료";
-              item.progressPct = 100;
+            try {
+              if (xhr.status >= 200 && xhr.status < 300 && xhr.response && xhr.response.size > 0) {
+                const blob = xhr.response;
+                if (item.blobUrl) URL.revokeObjectURL(item.blobUrl);
+                item.blob = blob;
+                item.blobUrl = URL.createObjectURL(blob);
+                item.status = "done";
+                item.statusText = "완료";
+                item.progressPct = 100;
 
-              // Auto trigger download
-              try {
-                const a = document.createElement("a");
-                a.href = item.blobUrl;
-                a.download = item.downloadName;
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-              } catch (_) {}
-
-              resolve(true);
-            } else {
-              const reader = new FileReader();
-              reader.onload = function () {
+                // Single file: auto-download immediately; Multi-file: stagger or download first, ZIP covers all
                 try {
-                  const errObj = JSON.parse(reader.result);
-                  item.errorMsg = errObj.error || `오류 (${xhr.status})`;
-                } catch (_) {
-                  item.errorMsg = `서버 오류 (${xhr.status})`;
-                }
+                  const a = document.createElement("a");
+                  a.href = item.blobUrl;
+                  a.download = item.downloadName;
+                  document.body.appendChild(a);
+                  a.click();
+                  a.remove();
+                } catch (_) {}
+
+                resolve(true);
+              } else if (!xhr.response) {
                 item.status = "error";
+                item.errorMsg = `서버 응답 없음 (${xhr.status || "연결 끊김"})`;
                 resolve(false);
-              };
-              reader.readAsText(xhr.response);
+              } else {
+                const reader = new FileReader();
+                reader.onload = function () {
+                  try {
+                    const errObj = JSON.parse(reader.result);
+                    item.errorMsg = errObj.error || `오류 (${xhr.status})`;
+                  } catch (_) {
+                    item.errorMsg = `서버 오류 (${xhr.status})`;
+                  }
+                  item.status = "error";
+                  resolve(false);
+                };
+                reader.onerror = function () {
+                  item.status = "error";
+                  item.errorMsg = `서버 오류 (${xhr.status})`;
+                  resolve(false);
+                };
+                reader.readAsText(xhr.response);
+              }
+            } catch (err) {
+              item.status = "error";
+              item.errorMsg = "응답 처리 중 오류";
+              resolve(false);
             }
           };
 
           xhr.onerror = () => {
             item.status = "error";
             item.errorMsg = "통신 연결 실패";
+            resolve(false);
+          };
+
+          xhr.onabort = () => {
+            item.status = "error";
+            item.errorMsg = "요청이 취소됨";
             resolve(false);
           };
 
@@ -1544,40 +1805,54 @@
 
       btnBatchConvert.addEventListener("click", async () => {
         if (isBatchRunning) return;
-        const pendingItems = fileQueue.filter(i => i.status === "pending");
-        if (pendingItems.length === 0) return;
+        const targetItems = fileQueue.filter(i => i.status === "pending" || i.status === "error");
+        if (targetItems.length === 0) return;
+
+        targetItems.forEach(i => {
+          i.status = "pending";
+          i.progressPct = 0;
+          i.errorMsg = "";
+        });
 
         isBatchRunning = true;
+        fileInput.disabled = true;
+        dropzone.classList.add("is-disabled");
         hideError();
         batchCompleteCard.classList.remove("is-visible");
+        btnZipAll.classList.remove("is-visible");
 
         batchStatusRow.style.display = "flex";
         batchProgressBg.style.display = "block";
 
+        const totalTargets = targetItems.length;
         const totalItems = fileQueue.length;
 
-        for (let i = 0; i < fileQueue.length; i++) {
-          const item = fileQueue[i];
-          if (item.status === "done") continue;
+        try {
+          for (let i = 0; i < targetItems.length; i++) {
+            const item = targetItems[i];
+            batchStatusText.textContent = `[${i + 1} / ${totalTargets}] '${item.name}' 변환 중...`;
+            const currentPct = Math.round((i / totalTargets) * 100);
+            batchPctText.textContent = `${i} / ${totalTargets} (${currentPct}%)`;
+            batchProgressFill.style.width = currentPct + "%";
 
-          batchStatusText.textContent = `[${i + 1} / ${totalItems}] '${item.name}' 변환 중...`;
-          const currentPct = Math.round((i / totalItems) * 100);
-          batchPctText.textContent = `${i} / ${totalItems} (${currentPct}%)`;
-          batchProgressFill.style.width = currentPct + "%";
+            await convertSingleFile(item);
+            renderQueue();
+          }
 
+          const doneCount = fileQueue.filter(i => i.status === "done").length;
+          const failCount = fileQueue.filter(i => i.status === "error").length;
+          batchStatusText.textContent = failCount > 0
+            ? `순차 변환 종료 (${doneCount} / ${totalItems} 완료, ${failCount}개 실패)`
+            : `순차 변환 완료 (${doneCount} / ${totalItems} 완료)`;
+          batchPctText.textContent = "100%";
+          batchProgressFill.style.width = "100%";
+        } finally {
+          isBatchRunning = false;
+          fileInput.disabled = false;
+          dropzone.classList.remove("is-disabled");
+          activeXhr = null;
           renderQueue();
-          await convertSingleFile(item);
         }
-
-        isBatchRunning = false;
-        activeXhr = null;
-
-        const doneCount = fileQueue.filter(i => i.status === "done").length;
-        batchStatusText.textContent = `순차 변환 완료 (${doneCount} / ${totalItems} 완료)`;
-        batchPctText.textContent = "100%";
-        batchProgressFill.style.width = "100%";
-
-        renderQueue();
       });
 
       ["dragenter", "dragover"].forEach((evt) => {
